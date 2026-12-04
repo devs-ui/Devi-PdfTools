@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A local document studio: crop signatures, enhance scans, convert, compress, sign, OCR, and annotate PDFs in your browser. No accounts, no uploads." />
+  <meta name="theme-color" content="#f3f2ed" />
+  <title>Dev's Tools — Local Document Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Icon sprite: one line set, 24px grid, 1.5 stroke -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-signature" viewBox="0 0 24 24"><path d="M3 17c3 0 4-8 7-8s2 6 5 6 3-4 6-4"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3z"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 3-1.9"/><path d="M16 11a10 10 0 0 1 3 1.9"/><path d="M2 8.8a15 15 0 0 1 4-2.6"/><path d="M18 6.2a15 15 0 0 1 4 2.6"/><path d="M12 20h.01"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></symbol>
+    <symbol id="i-highlighter" viewBox="0 0 24 24"><path d="M9 11l-6 6v3h3l6-6"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4z"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M20 20H8.5L3 14.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l6.5 6.5a2 2 0 0 1 0 2.8L13 20"/><path d="M7 11l6 6"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M5 21h14"/><path d="M8 17h8v-2a4 4 0 0 0-1-2.7V9a3 3 0 0 0-6 0v3.3A4 4 0 0 0 8 15z"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+    <symbol id="i-rounded" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-both" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8v-1a2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M6 14l1.5-4.5A2 2 0 0 1 9.4 8H21l-3 7H4"/><path d="M3 8V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5"/><path d="M14 11v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 8h14v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M18 8h1a3 3 0 0 1 0 6h-1"/><path d="M7 2v2"/><path d="M11 2v2"/><path d="M15 2v2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M6.7 6.7A10.4 10.4 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 5.3-1.4"/><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 7 10 7a17 17 0 0 1-3.2 3.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  </svg>
+
+  <header class="app-header">
+    <a class="logo" href="#home" data-tab="home" aria-label="Dev's Tools, home">
+      <svg class="logo-mark icon" aria-hidden="true"><use href="#i-crop"></use></svg>
+      <span class="logo-word">Dev's Tools</span>
+    </a>
+    <nav class="navbar" aria-label="Tools">
+      <button type="button" class="nav-btn" data-tab="home">Home</button>
+      <button type="button" class="nav-btn" data-tab="signature">Signature</button>
+      <button type="button" class="nav-btn" data-tab="enhancer">Enhance</button>
+      <button type="button" class="nav-btn" data-tab="converter">Convert</button>
+      <button type="button" class="nav-btn" data-tab="compressor">Compress</button>
+      <button type="button" class="nav-btn" data-tab="sign">Sign</button>
+      <button type="button" class="nav-btn" data-tab="repair">Repair</button>
+      <button type="button" class="nav-btn" data-tab="ocr">OCR</button>
+      <button type="button" class="nav-btn" data-tab="edit">Editor</button>
+    </nav>
+    <a class="btn btn-support" href="https://buymeacoffee.com/deviroyfernandez" target="_blank" rel="noopener">
+      <svg class="icon" aria-hidden="true"><use href="#i-coffee"></use></svg>
+      Support
+    </a>
+  </header>
+
+  <main class="main-container" id="main" tabindex="-1">
+    <!-- Home Tab -->
+    <section id="tab-home" class="tab-content active">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Local document studio</p>
+          <h1>Handle documents without handing them over.</h1>
+          <p class="hero-lede">Crop signatures, sharpen scans, convert, compress, sign, OCR, and annotate PDFs. Every step runs in this browser tab — no accounts, no uploads.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#edit" data-tab="edit">
+              Open the editor
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <a class="btn btn-ghost" href="#tools">See all tools</a>
+          </div>
+          <p class="hero-note">8 tools · Nothing leaves this tab · Free</p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="specimen">
+            <span class="crop tl"></span><span class="crop tr"></span>
+            <span class="crop bl"></span><span class="crop br"></span>
+            <div class="sheet">
+              <div class="sheet-meta"><span>Contract · 04</span><span>1 / 3</span></div>
+              <div class="sheet-title">Service agreement</div>
+              <div class="sheet-lines">
+                <span style="width:92%"></span>
+                <span style="width:86%"></span>
+                <span style="width:78%"></span>
+                <span style="width:90%"></span>
+                <span style="width:58%"></span>
+              </div>
+              <div class="sheet-sign">
+                <svg class="scrawl" viewBox="0 0 220 60"><path d="M4 42 C 20 10, 34 10, 40 34 S 58 52, 66 30 S 84 8, 96 34 S 118 50, 128 26 S 150 12, 160 32 S 182 44, 204 18" /></svg>
+                <div class="sign-rule"></div>
+                <div class="sign-name">A. Rivera · 18 Sep 2026</div>
+              </div>
+              <div class="sheet-stamp">Approved</div>
+            </div>
+            <div class="specimen-chip">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+              0 bytes uploaded
+            </div>
+            <div class="specimen-toolbar">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg></span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-type"></use></svg></span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-highlighter"></use></svg></span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-stamp"></use></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-strip">
+        <div class="stat-item"><span class="stat-value">100%</span><span class="stat-label">Processed on this device</span></div>
+        <div class="stat-item"><span class="stat-value">0</span><span class="stat-label">Files uploaded</span></div>
+        <div class="stat-item"><span class="stat-value">8</span><span class="stat-label">Document tools</span></div>
+        <div class="stat-item"><span class="stat-value">Free</span><span class="stat-label">No account needed</span></div>
+      </div>
+
+      <div class="section-header" id="tools">
+        <h2>Document tools</h2>
+        <p class="section-subtitle">Eight focused tools, one local workspace.</p>
+      </div>
+
+      <div class="grid-cards">
+        <a class="card" href="#signature" data-tab="signature">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-crop"></use></svg></span>
+            <span class="card-index">01</span>
+          </span>
+          <span class="card-cat">Extraction</span>
+          <h3>Signature extractor</h3>
+          <p>Isolate a handwritten signature from a scan or photo. Crop it, drop the background, and export a clean transparent PNG.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#enhancer" data-tab="enhancer">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-contrast"></use></svg></span>
+            <span class="card-index">02</span>
+          </span>
+          <span class="card-cat">Enhance</span>
+          <h3>PDF legibility enhancer</h3>
+          <p>Lift faded scans with live darkness and whiteness controls. Preview every page before you export it.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#converter" data-tab="converter">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-repeat"></use></svg></span>
+            <span class="card-index">03</span>
+          </span>
+          <span class="card-cat">Convert</span>
+          <h3>Universal converter</h3>
+          <p>Batch-convert images and PDFs to PDF, JPEG, PNG, WebP, or editable Word. Scanned pages fall back to on-device OCR.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#compressor" data-tab="compressor">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-minimize"></use></svg></span>
+            <span class="card-index">04</span>
+          </span>
+          <span class="card-cat">Optimize</span>
+          <h3>PDF compressor</h3>
+          <p>Shrink large PDFs for email and uploads. Choose the quality, keep the page size, and download the result.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#sign" data-tab="sign">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-signature"></use></svg></span>
+            <span class="card-index">05</span>
+          </span>
+          <span class="card-cat">Sign</span>
+          <h3>Sign PDF</h3>
+          <p>Draw, upload, or photograph a signature. Place it on any page, resize and rotate it, then export the signed PDF.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#repair" data-tab="repair">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg></span>
+            <span class="card-index">06</span>
+          </span>
+          <span class="card-cat">Recovery</span>
+          <h3>Repair PDF</h3>
+          <p>Rebuild damaged PDFs. The tool fixes the file structure when it can and rebuilds readable pages when it can't.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#ocr" data-tab="ocr">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg></span>
+            <span class="card-index">07</span>
+          </span>
+          <span class="card-cat">Search</span>
+          <h3>PDF OCR</h3>
+          <p>Add an invisible, selectable text layer to scans and photos. Runs on-device in English, Spanish, French, or German.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+
+        <a class="card" href="#edit" data-tab="edit">
+          <span class="card-top">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></span>
+            <span class="card-index">08</span>
+          </span>
+          <span class="card-cat">Annotate</span>
+          <h3>Edit PDF</h3>
+          <p>Add text, shapes, arrows, highlights, and freehand marks. The original page stays intact underneath.</p>
+          <span class="card-footer-link">Open tool <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        </a>
+      </div>
+
+      <div class="enterprise-security">
+        <div class="security-header">
+          <h2>Privacy by design</h2>
+          <p>Files are processed in this tab. Nothing is uploaded anywhere.</p>
+        </div>
+        <div class="security-grid">
+          <div class="security-card">
+            <svg class="security-icon icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+            <h3>Local browser processing</h3>
+            <p>Every transformation runs in your browser's own memory. Files never touch a third-party server.</p>
+          </div>
+          <div class="security-card">
+            <svg class="security-icon icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+            <h3>No accounts, no tracking</h3>
+            <p>No sign-ups, no analytics, no uploads. Close the tab and the files are gone from memory.</p>
+          </div>
+          <div class="security-card">
+            <svg class="security-icon icon" aria-hidden="true"><use href="#i-drive"></use></svg>
+            <h3>Nothing stored anywhere</h3>
+            <p>Since nothing leaves your device, there is no server copy to leak, retain, or store.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar home-actions">
+        <button class="btn btn-ghost" onclick="openFeedback()">
+          <svg class="icon" aria-hidden="true"><use href="#i-message"></use></svg>
+          Send feedback
+        </button>
+        <a class="btn btn-ghost" href="https://buymeacoffee.com/deviroyfernandez" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-coffee"></use></svg>
+          Buy me a coffee
+        </a>
+      </div>
+    </section>
+
+    <!-- Signature Cropper Tab -->
+    <section id="tab-signature" class="tab-content">
+      <p class="tool-kicker">Tool 01 / Extraction</p>
+      <h2>Signature extractor</h2>
+      <p class="description">Upload an image, crop the signature region, and filter out the paper background.</p>
+
+      <div class="dropzone" id="dropzone-signature">
+        <input type="file" id="upload" accept="image/*" aria-label="Choose an image to extract a signature from" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-crop"></use></svg>
+        <p class="file-info">Drag, click, or paste an image</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="cropper-wrapper" id="cropWrapper" style="display:none;">
+        <img id="cropImage" alt="Crop canvas" style="display:none;" />
+      </div>
+
+      <div id="cropperControls" class="action-bar" style="display:none;">
+        <button id="cropButton" class="btn btn-primary">Extract signature</button>
+      </div>
+
+      <div class="form-group inline-group controls-panel" id="colorControls" style="display:none;">
+        <label for="colorPicker">Target ink color</label>
+        <input type="color" id="colorPicker" value="#000000" />
+      </div>
+
+      <canvas id="filteredCanvas" class="glass-panel" style="display:none; max-width: 100%; margin-top: 1rem;"></canvas>
+      <div class="result-box" style="margin-top: 1rem;">
+        <img id="resultImage" style="display:none; max-width: 100%;" class="glass-panel" alt="Extracted signature" />
+      </div>
+
+      <div id="signatureActions" class="action-bar" style="display:none;">
+        <button id="download" class="btn btn-primary">Download PNG</button>
+        <button id="copyButton" class="btn btn-ghost">Copy</button>
+      </div>
+    </section>
+
+    <!-- PDF Enhancer Tab -->
+    <section id="tab-enhancer" class="tab-content">
+      <p class="tool-kicker">Tool 02 / Enhance</p>
+      <h2>Live PDF enhancer</h2>
+      <p class="description">Adjust the sliders to see the enhancement in real time. The original pixels are preserved.</p>
+
+      <div class="dropzone" id="dropzone-enhancer">
+        <input type="file" id="fileUpload" accept="application/pdf, image/png, image/jpeg" multiple aria-label="Choose PDF, PNG, or JPEG files to enhance" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-contrast"></use></svg>
+        <p class="file-info">Select, drop, or paste PDF / PNG / JPEG files</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="controls-panel">
+        <div class="slider-container">
+          <label for="darkness">Darkness boost <span id="darknessVal" class="readout">0</span></label>
+          <input type="range" id="darkness" min="-100" max="100" value="0" class="neumorphic-slider" />
+        </div>
+        <div class="slider-container">
+          <label for="whiteness">Whiteness boost <span id="whitenessVal" class="readout">0</span></label>
+          <input type="range" id="whiteness" min="-100" max="100" value="0" class="neumorphic-slider" />
+        </div>
+      </div>
+
+      <div id="canvasContainer" class="canvas-grid"></div>
+
+      <div class="action-bar" style="margin-top: 2rem;">
+        <select id="downloadFormat" class="custom-select" aria-label="Export format">
+          <option value="pdf">Export as PDF</option>
+          <option value="png">Export as PNG</option>
+          <option value="jpeg">Export as JPEG</option>
+        </select>
+        <button class="btn btn-primary" onclick="handleDownload()">Save enhanced file</button>
+      </div>
+    </section>
+
+    <!-- File Converter Tab -->
+    <section id="tab-converter" class="tab-content">
+      <p class="tool-kicker">Tool 03 / Convert</p>
+      <h2>Universal converter</h2>
+      <p class="description">Batch-convert images and PDFs in the browser. Word export reads the text layer and runs OCR on scanned pages.</p>
+
+      <div class="dropzone" id="dropzone-converter">
+        <input type="file" id="fileInput" multiple accept="image/*,application/pdf" aria-label="Choose files to convert" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-repeat"></use></svg>
+        <p class="file-info">Drop, click, or paste files to convert</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="form-group inline-group controls-panel">
+        <label for="convertTo">Convert to format</label>
+        <select id="convertTo" class="custom-select">
+          <option value="pdf">PDF document</option>
+          <option value="jpeg">JPEG image</option>
+          <option value="png">PNG image</option>
+          <option value="webp">WebP image</option>
+          <option value="docx">Word document (DOCX)</option>
+        </select>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="convertFiles()">Convert files</button>
+      </div>
+    </section>
+
+    <!-- PDF Compressor Tab -->
+    <section id="tab-compressor" class="tab-content">
+      <p class="tool-kicker">Tool 04 / Optimize</p>
+      <h2>PDF compressor</h2>
+      <p class="description">Shrink PDFs for email and uploads. Pages are rasterized at the quality you choose, with the original page size kept.</p>
+
+      <div class="dropzone" id="dropzone-compressor">
+        <input type="file" id="pdfInput" accept="application/pdf" aria-label="Choose a PDF to compress" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-minimize"></use></svg>
+        <p class="file-info">Drop, click, or paste a PDF</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="form-group controls-panel">
+        <label for="quality">Compression preset <span id="qualityLabel" class="badge">Medium quality</span></label>
+        <input type="range" id="quality" min="0.05" max="1" step="0.05" value="0.5" class="neumorphic-slider" oninput="updateQualityLabel()" />
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="compressPDF()">Compress PDF</button>
+      </div>
+      <div id="status" class="status-msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Sign PDF Tab -->
+    <section id="tab-sign" class="tab-content">
+      <p class="tool-kicker">Tool 05 / Sign</p>
+      <h2>Sign PDF</h2>
+      <p class="description">Draw or upload a signature, click the page to place it, then download the signed document.</p>
+
+      <div class="dropzone">
+        <input type="file" id="signPdfInput" accept="application/pdf" aria-label="Choose a PDF to sign" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-signature"></use></svg>
+        <p class="file-info">Drop, click, or paste a PDF to sign</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="controls-panel">
+        <div class="sign-grid">
+          <div>
+            <p class="panel-label">1 · Your signature</p>
+            <canvas id="signPad" width="600" height="220"></canvas>
+            <div class="action-bar tight">
+              <button class="btn btn-ghost" id="signClearPad" type="button">Clear</button>
+              <label class="btn btn-ghost file-btn">Upload<input type="file" id="signImageInput" accept="image/*" hidden /></label>
+              <button class="btn btn-ghost" id="signCamera" type="button">Camera</button>
+            </div>
+            <div class="inline-group edit-options">
+              <label for="signInkColor">Ink</label>
+              <input type="color" id="signInkColor" value="#111827" />
+            </div>
+            <div class="sig-preview-row">
+              <span class="panel-label" style="margin: 0;">Preview</span>
+              <img id="signPreviewImg" alt="Signature preview" />
+            </div>
+          </div>
+          <div>
+            <p class="panel-label">2 · Place, then switch to Move to reposition</p>
+            <div class="seg" role="toolbar" aria-label="Placement mode">
+              <button class="btn seg-btn active" id="signModePlace" type="button">Place</button>
+              <button class="btn seg-btn" id="signModeMove" type="button">Move</button>
+            </div>
+            <div class="inline-group edit-options">
+              <label for="signKind">Place</label>
+              <select id="signKind" class="custom-select">
+                <option value="sig">Signature</option>
+                <option value="date">Date</option>
+                <option value="name">Name</option>
+                <option value="text">Custom text</option>
+              </select>
+              <input type="text" id="signFieldValue" class="text-input" placeholder="Full name" maxlength="120" />
+              <select id="signDateFormat" class="custom-select">
+                <option value="med">Sep 18, 2026</option>
+                <option value="short">09/18/2026</option>
+                <option value="iso">2026-09-18</option>
+              </select>
+            </div>
+            <div class="page-nav">
+              <button class="btn btn-ghost" id="signPrev" type="button">Previous</button>
+              <span id="signPageLabel" class="badge">Page 1 / 1</span>
+              <button class="btn btn-ghost" id="signNext" type="button">Next</button>
+            </div>
+            <div class="page-nav">
+              <button class="btn btn-ghost" id="signZoomOut" type="button">Zoom out</button>
+              <span id="signZoomLabel" class="badge">100%</span>
+              <button class="btn btn-ghost" id="signZoomIn" type="button">Zoom in</button>
+              <label class="check-label" for="signLock"><input type="checkbox" id="signLock" /> Lock</label>
+            </div>
+            <div class="preview-wrap" id="signPreviewWrap">
+              <canvas id="signPreview"></canvas>
+            </div>
+            <div class="slider-container">
+              <label for="signSize">Size <span id="signSizeVal" class="readout">150 pt</span> <span class="label-hint">Applies to the selected signature</span></label>
+              <input type="range" id="signSize" min="60" max="400" value="150" class="neumorphic-slider" />
+            </div>
+            <div class="slider-container">
+              <label for="signRotate">Rotation for new placements <span id="signRotateVal" class="readout">0°</span></label>
+              <input type="range" id="signRotate" min="-45" max="45" value="0" class="neumorphic-slider" />
+            </div>
+            <div id="signThumbs" class="thumbs-strip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" id="signUndo" type="button">Undo placement</button>
+        <button class="btn btn-ghost" id="signRedo" type="button">Redo</button>
+        <button class="btn btn-ghost" id="signDuplicate" type="button">Duplicate last</button>
+        <button class="btn btn-primary" id="signDownload" type="button">Download signed PDF</button>
+      </div>
+      <div id="signStatus" class="status-msg" role="status" aria-live="polite"></div>
+      <p class="fine-print">Places a visible electronic signature mark for convenience. This is not a certificate-based digital signature.</p>
+    </section>
+
+    <!-- Repair PDF Tab -->
+    <section id="tab-repair" class="tab-content">
+      <p class="tool-kicker">Tool 06 / Recovery</p>
+      <h2>Repair PDF</h2>
+      <p class="description">Rebuild damaged PDFs and recover as much content as possible. Files that can't be fixed structurally are rebuilt from their readable pages.</p>
+
+      <div class="dropzone">
+        <input type="file" id="repairInput" accept="application/pdf" multiple aria-label="Choose damaged PDFs to repair" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-wrench"></use></svg>
+        <p class="file-info">Drop, click, or paste damaged PDFs</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="repairBtn" type="button">Repair PDFs</button>
+      </div>
+      <div id="repairResults" class="results-list" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- PDF OCR Tab -->
+    <section id="tab-ocr" class="tab-content">
+      <p class="tool-kicker">Tool 07 / Search</p>
+      <h2>PDF OCR</h2>
+      <p class="description">Turn scans and photos into searchable PDFs with an invisible selectable text layer over each page.</p>
+
+      <div class="dropzone">
+        <input type="file" id="ocrInput" accept="application/pdf,image/*" multiple aria-label="Choose scans or photos to OCR" />
+        <svg class="dropzone-icon icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+        <p class="file-info">Drop, click, or paste scans or photos</p>
+        <span class="paste-hint">Ctrl + V to paste</span>
+      </div>
+
+      <div class="form-group inline-group controls-panel">
+        <label for="ocrLang">OCR language</label>
+        <select id="ocrLang" class="custom-select">
+          <option value="eng">English</option>
+          <option value="spa">Spanish</option>
+          <option value="fra">French</option>
+          <option value="deu">German</option>
+        </select>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="ocrBtn" type="button">Create searchable PDF</button>
+      </div>
+      <div id="ocrStatus" class="status-msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Fullscreen Photoshop-Style Edit PDF Tab -->
+    <section id="tab-edit" class="tab-content ps-mode">
+
+      <!-- Top Actions Bar -->
+      <header class="ps-topbar">
+        <div class="ps-topbar-group">
+          <button class="ps-btn ps-btn-icon" data-tab="home" title="Exit editor" aria-label="Exit editor">
+            <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+          </button>
+          <span class="ps-title">Editor</span>
+          <span class="ps-sep" aria-hidden="true"></span>
+
+          <input type="file" id="editPdfInput" accept="application/pdf" hidden />
+          <label class="ps-btn" title="Open document" for="editPdfInput">
+            <svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+            Open file
+          </label>
+        </div>
+
+        <div class="ps-topbar-group">
+          <button class="ps-btn ps-btn-icon" id="editPrev" type="button" title="Previous page" aria-label="Previous page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+          <input type="number" id="editPageJump" class="ps-input" min="1" value="1" title="Go to page" aria-label="Page number" style="width: 50px; text-align: center;" />
+          <span id="editPageLabel" class="ps-meta">/ 1</span>
+          <button class="ps-btn" id="editPageGo" type="button" hidden>Go</button>
+          <button class="ps-btn ps-btn-icon" id="editNext" type="button" title="Next page" aria-label="Next page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+
+          <span class="ps-sep" aria-hidden="true"></span>
+
+          <button class="ps-btn ps-btn-icon" id="editZoomOut" type="button" title="Zoom out" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+          <select id="editZoomSelect" class="ps-select" style="width: 80px;" aria-label="Zoom level">
+            <option value="0.1">10%</option>
+            <option value="0.25">25%</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1" selected>100%</option>
+            <option value="1.25">125%</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+            <option value="3">300%</option>
+            <option value="4">400%</option>
+            <option value="8">800%</option>
+          </select>
+          <button class="ps-btn ps-btn-icon" id="editZoomIn" type="button" title="Zoom in" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+          <span id="editZoomLive" class="ps-meta" title="Current zoom">100%</span>
+          <button class="ps-btn" id="editZoomFit" type="button" title="Fit width">Fit W</button>
+          <button class="ps-btn" id="editZoomFitH" type="button" title="Fit height">Fit H</button>
+        </div>
+
+        <div class="ps-topbar-group">
+          <div class="ps-search">
+             <input type="text" id="editSearch" class="ps-input" placeholder="Search" aria-label="Search document" />
+             <button class="ps-btn ps-btn-icon" id="editSearchBtn" title="Find" aria-label="Find"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></button>
+             <button class="ps-btn ps-btn-icon" id="editSearchPrev" title="Previous match" aria-label="Previous match"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+             <button class="ps-btn ps-btn-icon" id="editSearchNext" title="Next match" aria-label="Next match"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+          </div>
+          <span id="editSearchCount" class="ps-meta" hidden></span>
+
+          <span class="ps-sep" aria-hidden="true"></span>
+
+          <button class="ps-btn ps-btn-icon" id="editUndo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg></button>
+          <button class="ps-btn ps-btn-icon" id="editRedo" type="button" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="icon" aria-hidden="true"><use href="#i-redo"></use></svg></button>
+          <button class="ps-btn ps-btn-icon" id="editClearPage" type="button" title="Clear page annotations" aria-label="Clear page annotations"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+          <button class="ps-btn ps-btn-primary" id="editDownload" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+            Export PDF
+          </button>
+        </div>
+      </header>
+
+      <div class="ps-main">
+
+        <!-- Left Vertical Toolbar -->
+        <aside class="ps-toolbar tool-rail" role="toolbar" aria-label="Tools">
+          <button class="ps-tool-btn tool-btn" data-tool="move" type="button" title="Move (V)" aria-label="Move"><svg class="icon" aria-hidden="true"><use href="#i-move"></use></svg></button>
+          <div class="ps-divider"></div>
+          <button class="ps-tool-btn tool-btn active" data-tool="pen" type="button" title="Pen (P)" aria-label="Pen"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="highlight" type="button" title="Highlight (M)" aria-label="Highlight"><svg class="icon" aria-hidden="true"><use href="#i-highlighter"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="eraser" type="button" title="Eraser (E)" aria-label="Eraser"><svg class="icon" aria-hidden="true"><use href="#i-eraser"></use></svg></button>
+          <div class="ps-divider"></div>
+          <button class="ps-tool-btn tool-btn" data-tool="text" type="button" title="Text (T)" aria-label="Text"><svg class="icon" aria-hidden="true"><use href="#i-type"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="stamp" type="button" title="Stamp (S)" aria-label="Stamp"><svg class="icon" aria-hidden="true"><use href="#i-stamp"></use></svg></button>
+          <div class="ps-divider"></div>
+          <button class="ps-tool-btn tool-btn" data-tool="rect" type="button" title="Rectangle (R)" aria-label="Rectangle"><svg class="icon" aria-hidden="true"><use href="#i-square"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="rrect" type="button" title="Rounded rectangle (O)" aria-label="Rounded rectangle"><svg class="icon" aria-hidden="true"><use href="#i-rounded"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="ellipse" type="button" title="Circle (C)" aria-label="Circle"><svg class="icon" aria-hidden="true"><use href="#i-circle"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="line" type="button" title="Line (L)" aria-label="Line"><svg class="icon" aria-hidden="true"><use href="#i-line"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="arrow" type="button" title="Arrow (A)" aria-label="Arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+          <button class="ps-tool-btn tool-btn" data-tool="arrow2" type="button" title="Double arrow (D)" aria-label="Double arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-both"></use></svg></button>
+          <div class="ps-divider"></div>
+          <button class="ps-tool-btn tool-btn" data-tool="image" type="button" title="Image (I)" aria-label="Image"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg></button>
+          <div class="ps-divider"></div>
+          <button class="ps-tool-btn tool-btn" data-tool="hand" type="button" title="Hand (H)" aria-label="Hand"><svg class="icon" aria-hidden="true"><use href="#i-hand"></use></svg></button>
+        </aside>
+
+        <!-- Optional Left Panel for Thumbnails -->
+        <aside class="ps-thumbs-sidebar" id="editThumbs"></aside>
+
+        <!-- Center Workspace Canvas -->
+        <div class="ps-workspace" id="editWorkspace">
+          <div class="preview-wrap ps-wrap">
+            <canvas id="editCanvas" hidden></canvas>
+
+            <label class="canvas-empty ps-empty" id="editEmpty" for="editPdfInput">
+              <svg class="empty-icon icon" aria-hidden="true"><use href="#i-file"></use></svg>
+              Click to open a document, or drop a PDF here
+            </label>
+          </div>
+
+          <div id="editSearchResults" class="results-list" hidden></div>
+        </div>
+
+        <!-- Right Side Properties Panel -->
+        <aside class="ps-sidebar edit-colors">
+
+          <div class="ps-panel">
+            <div class="ps-panel-header">Tool properties</div>
+            <div class="ps-panel-content">
+
+              <div id="colorRows"></div>
+
+              <div class="prop-group" id="groupText"><p class="prop-note">Text tool active</p></div>
+              <div class="prop-group" id="groupShape" hidden><p class="prop-note">Shape tool active</p></div>
+              <div class="prop-group" id="groupDraw" hidden><p class="prop-note">Draw tool active</p></div>
+              <div class="prop-group" id="groupImage" hidden><p class="prop-note">Image tool active</p></div>
+              <div class="prop-group" id="groupStamp" hidden><p class="prop-note">Stamp tool active</p></div>
+              <p id="groupHint" class="prop-note warn" hidden>Click an annotation to erase it.</p>
+
+              <div id="propRows" class="ps-row-full" hidden>
+
+                <div class="prop-row ps-row" id="rowColor">
+                  <label id="colorRowLabel" for="editColor">Stroke</label>
+                  <input type="color" id="editColor" value="#facc15" aria-label="Stroke color" style="padding:0; width:26px; height:26px; border:none; background:transparent; cursor:pointer;" />
+
+                  <span class="swatches" role="toolbar" aria-label="Color swatches">
+                    <button type="button" class="sw" data-c="#facc15" style="color:#facc15;" title="Yellow" aria-label="Yellow"></button>
+                    <button type="button" class="sw" data-c="#f472b6" style="color:#f472b6;" title="Magenta" aria-label="Magenta"></button>
+                    <button type="button" class="sw" data-c="#4ade80" style="color:#4ade80;" title="Green" aria-label="Green"></button>
+                    <button type="button" class="sw" data-c="#22d3ee" style="color:#22d3ee;" title="Cyan" aria-label="Cyan"></button>
+                    <button type="button" class="sw" data-c="#f87171" style="color:#f87171;" title="Red" aria-label="Red"></button>
+                  </span>
+                </div>
+
+                <div class="prop-row ps-row" id="rowLine">
+                  <label for="editWidth">Width</label>
+                  <select id="editWidth" class="ps-select" style="flex:1; margin-left:8px;">
+                    <option value="2">Thin</option>
+                    <option value="4" selected>Medium</option>
+                    <option value="7">Thick</option>
+                  </select>
+                </div>
+
+                <div class="prop-row ps-row-full" id="rowFill">
+                  <div class="ps-row">
+                    <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="editFill" /> Fill</label>
+                    <input type="color" id="editFillColor" value="#22d3ee" aria-label="Fill color" style="padding:0; width:26px; height:26px; border:none; background:transparent; cursor:pointer;" title="Fill color" />
+                  </div>
+                  <div class="ps-row" style="margin-top: 6px;">
+                    <label for="editFillOpacity" style="font-size:11px;">Opacity</label>
+                    <input type="range" id="editFillOpacity" min="10" max="100" value="100" style="flex:1; margin: 0 8px;" />
+                    <span id="editFillOpacityVal" style="font-size:11px; width:36px; text-align:right;">100%</span>
+                  </div>
+                </div>
+
+                <div class="prop-row ps-row" id="rowFont">
+                  <label for="editFontFamily">Font</label>
+                  <select id="editFontFamily" class="ps-select" style="flex:1; margin-left:8px;">
+                    <option value="sans" selected>Sans</option>
+                    <option value="serif">Serif</option>
+                    <option value="mono">Mono</option>
+                  </select>
+                </div>
+
+                <div class="prop-row ps-row" id="rowSize">
+                  <label for="editFontSize">Size</label>
+                  <select id="editFontSize" class="ps-select" style="flex:1; margin-left:8px;">
+                    <option value="14">14 pt</option>
+                    <option value="20" selected>20 pt</option>
+                    <option value="28">28 pt</option>
+                    <option value="40">40 pt</option>
+                    <option value="56">56 pt</option>
+                  </select>
+                </div>
+
+                <div class="prop-row ps-row" id="rowStyles" style="margin-top:4px;">
+                  <label>Style</label>
+                  <div class="ps-btn-group" role="toolbar" aria-label="Text style" style="flex:1; margin-left:8px;">
+                    <button class="ps-btn tool-style" data-style="b" type="button" title="Bold"><b>B</b></button>
+                    <button class="ps-btn tool-style" data-style="i" type="button" title="Italic"><i>I</i></button>
+                    <button class="ps-btn tool-style" data-style="u" type="button" title="Underline"><u>U</u></button>
+                    <button class="ps-btn tool-style" data-style="s" type="button" title="Strikethrough"><s>S</s></button>
+                  </div>
+                </div>
+
+                <div class="prop-row ps-row-full" id="rowText" style="margin-top:8px;">
+                  <label>Default text input</label>
+                  <input type="text" id="editTextInput" class="ps-input" placeholder="Type text here" maxlength="200" />
+                </div>
+
+                <div class="prop-row ps-row-full" id="rowImageBtn" style="margin-top:8px;">
+                  <label class="ps-btn" style="text-align:center;">
+                    Browse image
+                    <input type="file" id="editImageInput" accept="image/png,image/jpeg,image/webp" hidden />
+                  </label>
+                </div>
+
+                <div class="prop-row ps-row" id="rowStamp" style="margin-top:8px;">
+                  <label for="editStampPreset">Stamp</label>
+                  <select id="editStampPreset" class="ps-select" style="flex:1; margin-left:8px;">
+                    <option>APPROVED</option>
+                    <option>DRAFT</option>
+                    <option>CONFIDENTIAL</option>
+                    <option>REVIEWED</option>
+                    <option>REJECTED</option>
+                    <option>SIGNED</option>
+                  </select>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="ps-panel" id="editLayersPanel" style="flex:1; display:flex; flex-direction:column; border-bottom:none;">
+            <div class="ps-panel-header">Annotations</div>
+            <div class="ps-panel-content" style="flex:1; overflow-y:auto; padding:0;">
+              <div id="editLayers" style="padding:12px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <footer class="ps-bottom-bar">
+        <span id="editStatusLine">No document open</span>
+        <span id="editStatus" style="color: #4ade80;"></span>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>&copy; 2026 Dev's Tools</span>
+    <span aria-hidden="true">·</span>
+    <span>Built by Deviroy Fernandez</span>
+    <span aria-hidden="true">·</span>
+    <a class="footer-support" href="https://buymeacoffee.com/deviroyfernandez" target="_blank" rel="noopener">Buy me a coffee</a>
+  </footer>
+
+  <!-- Global Loader Overlay -->
+  <div id="globalLoader" class="loader-overlay" role="status" aria-live="polite" style="display:none;">
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loaderText">Processing file...</p>
+    </div>
+  </div>
+
+  <!-- Camera Capture Modal -->
+  <div id="cameraModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="modal">
+      <h3 id="cameraTitle">Capture signature</h3>
+      <p class="description">Photograph your handwritten signature. The paper background is removed automatically.</p>
+      <video id="cameraVideo" playsinline autoplay muted></video>
+      <div class="action-bar">
+        <button class="btn btn-primary" id="cameraCapture" type="button">Capture</button>
+        <button class="btn btn-ghost" id="cameraCancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="feedbackModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="modal">
+      <h3 id="feedbackTitle">Send feedback</h3>
+      <p class="description">Tell us what would make these tools more useful.</p>
+      <textarea id="feedbackMsg" placeholder="Share your suggestions" rows="5"></textarea>
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="sendFeedback()">Send</button>
+        <button class="btn btn-ghost" onclick="closeFeedback()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- CDN Dependencies -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.0/jspdf.umd.min.js"></script>
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <!-- Modular Scripts -->
+  <script defer src="main.js?v=4"></script>
+  <script defer src="signature.js?v=4"></script>
+  <script defer src="enhancer.js?v=4"></script>
+  <script defer src="converter.js?v=4"></script>
+  <script defer src="compressor.js?v=4"></script>
+  <script defer src="sign.js?v=4"></script>
+  <script defer src="repair.js?v=4"></script>
+  <script defer src="ocr.js?v=4"></script>
+  <script defer src="edit.js?v=4"></script>
+</body>
+</html>
